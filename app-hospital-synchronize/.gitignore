@@ -11,7 +11,9 @@ __pycache__/
 .venv/
 venv/
 data/*
-!data/.gitkeep 
-!data/example.csv 
+!data/.gitkeep
+!data/example.csv
 runtime/*
 !runtime/.gitkeep
+mynotes/*
+!mynotes/.gitkeep
