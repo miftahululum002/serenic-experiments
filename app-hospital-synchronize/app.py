@@ -6,6 +6,8 @@ import sys
 import time
 from pathlib import Path
 
+import requests
+
 from constant import (
     DEFAULT_LOGIN_PATH,
     DEFAULT_REFRESH_PATH,
@@ -96,42 +98,60 @@ def main(argv: list[str] | None = None) -> int:
             logging.info("Login: %s", org.name)
             tokens = client.login()
         logging.info("Total encounter yang diproses: %s", len(encounter_ids))
-        for index, encounter_id in enumerate(encounter_ids, start=1):
-            logging.info(
-                "%s/%s, encounterId=%s",
-                index,
-                len(encounter_ids),
-                encounter_id,
-            )
-            if org.rule == "legacy":
-                request_payload = {"episodeId": encounter_id}
-            else:
-                request_payload = {"organizationId": org.id, "encounterId": encounter_id}
-            request_uuid = get_uuid()
-            timestamp = get_timestamp_file()  # datetime.now().strftime("%Y%m%d%H%M%S")
-            date_folder = get_folder_date()  # datetime.now().strftime("%Y%m%d")
-            filename_encounter_id = normalize_filename(encounter_id)
-            filename = (
-                Path(org.id)
-                / date_folder
-                / f"{filename_encounter_id}_{timestamp}_{request_uuid}.json"
-            )
-            if SAVE_PAYLOAD:
-                payload_path = save_payload(filename, request_payload)
-                logging.info("Payload tersimpan: %s", payload_path)
-            response = client.synchronize(tokens, request_payload)
-            tokens = client.current_tokens or tokens
-            if SAVE_RESPONSE:
-                response_path = save_response(filename, response)
-                logging.info("Response tersimpan: %s", response_path)
-            if index % args.batch == 0 and index < len(encounter_ids):
-                logging.info(
-                    "Batch %s encounter selesai; menunggu %s detik",
-                    args.batch,
-                    args.delay,
-                )
+        pending = encounter_ids
+        # Putaran kedua hanya berisi encounter yang gagal di putaran pertama.
+        for attempt in (1, 2):
+            if attempt > 1:
+                logging.info("Mencoba ulang %s encounter yang gagal", len(pending))
                 time.sleep(args.delay)
-        return 0
+            failed: list[str] = []
+            for index, encounter_id in enumerate(pending, start=1):
+                logging.info(
+                    "%s/%s, encounterId=%s",
+                    index,
+                    len(pending),
+                    encounter_id,
+                )
+                if org.rule == "legacy":
+                    request_payload = {"episodeId": encounter_id}
+                else:
+                    request_payload = {"organizationId": org.id, "encounterId": encounter_id}
+                request_uuid = get_uuid()
+                timestamp = get_timestamp_file()  # datetime.now().strftime("%Y%m%d%H%M%S")
+                date_folder = get_folder_date()  # datetime.now().strftime("%Y%m%d")
+                filename_encounter_id = normalize_filename(encounter_id)
+                filename = (
+                    Path(org.id)
+                    / date_folder
+                    / f"{filename_encounter_id}_{timestamp}_{request_uuid}.json"
+                )
+                if SAVE_PAYLOAD:
+                    payload_path = save_payload(filename, request_payload)
+                    logging.info("Payload tersimpan: %s", payload_path)
+                try:
+                    response = client.synchronize(tokens, request_payload)
+                except (ApiError, requests.RequestException) as exc:
+                    logging.error("encounterId=%s gagal: %s", encounter_id, exc)
+                    failed.append(encounter_id)
+                else:
+                    if SAVE_RESPONSE:
+                        response_path = save_response(filename, response)
+                        logging.info("Response tersimpan: %s", response_path)
+                tokens = client.current_tokens or tokens
+                if index % args.batch == 0 and index < len(pending):
+                    logging.info(
+                        "Batch %s encounter selesai; menunggu %s detik",
+                        args.batch,
+                        args.delay,
+                    )
+                    time.sleep(args.delay)
+            pending = failed
+            if not pending:
+                return 0
+        logging.error(
+            "%s encounter tetap gagal: %s", len(pending), ", ".join(pending)
+        )
+        return 1
     except (OSError, ValueError, ApiError) as exc:
         logging.error("%s", exc)
         return 1
