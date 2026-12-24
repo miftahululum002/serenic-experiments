@@ -1,0 +1,10 @@
+saya punya tabel encounter, encounter_additional_details, encounter_inacbgs_recommendation
+view encounter_summary, 
+rawat inap -> inpatient 
+rawat jalan -> outpatient 
+
+3 bulan terakhir by period_start -> mulai 2026-09-01 s/d hari ini 
+untuk Potensi AI ambil dari set_name potential, selain itu pakai set_name main 
+Komposisi tingkat keparahan (Ringan, Sedang, Berat) ambil dari severity
+RSST -> 38c789cc-2564-4f39-88ee-1f855b44d99c
+RSAB -> 12dd43d5-82f4-4fc5-a982-ee87d665f0dc

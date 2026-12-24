@@ -1,0 +1,31 @@
+mas miftah, di minta data sm dok yosi untuk laporan penagihan mas, detailnya sebagai berikut
+
+untuk RSAB dan RSST (pisahkan dokumen antar RS), poinnya adalah :
+
+1. Total episode rawat inap pada periode 3 bulan terakhir.
+2. Episode yang berhasil di grouping, jumlah dan persentasenya pada periode 3 bulan terakhir
+3. Total nilai klaim INACBG dari episode yang sudah tergrouping (Dalam satuan Rupiah) pada periode 3 bulan terakhir.
+4. Tarif RS vs klaim INACBG per bulan (Juni, Juli, Agustus), hanya episode yang tergrouping pada periode 3 bulan terakhir.
+5. Episode yang klaimnya di bawah tarif RS dan di atas tarif RS (Dalam satuan Jumlah dan Persentase nya) pada periode 3 bulan terakhir.
+6. Episode belum ter-grouping: jumlah, total tarif RS, dan berapa yang pasiennya sudah pulang pada periode 3 bulan terakhir.
+7. Komposisi tingkat keparahan (Ringan, Sedang, Berat) dari episode yang ter-grouping pada periode 3 bulan terakhir.
+8. Simulasi usulan koding AI dibanding koding awal (pada 3 bulan terakhir) : 
+   * Jumlah kasus yang berubah.
+   * Total potensi tambahan klaim.
+   * Median tambahan per kasus.
+   * Kasus yang naik minimal satu tingkat keparahan.
+   * Sebaran tambahan per tingkat keparahan, untuk grafik "Potensi tambahan".
+9. Kelompok INA-CBG dengan kasus terbanyak pada simulasi AI, beserta tingkat keparahannya (Kemoterapi Berat 197, dan seterusnya).
+
+
+Rawat Jalan (Semua poin 3 bulan terakhir)
+
+1. Total kunjungan rawat jalan.
+2. Kunjungan yang berhasil di-grouping, jumlah dan persentasenya.
+3. Total nilai klaim INACBG.
+4. Tarif RS vs klaim INA-CBG per bulan, hanya kunjungan yang ter-grouping.
+5. Kunjungan yang klaimnya di bawah tarif RS, serta rata-rata klaim dan rata-rata tarif RS per kunjungan.
+6. Kunjungan belum ter-grouping: jumlah, total tarif RS, dan berapa yang sudah selesai dilayani.
+7. Kelompok INA-CBG terbanyak (jumlah kunjungan dan nilai klaim), termasuk porsi kelompok teratas (Contoh : Q-5-44-0, 57,7%, Rp 6,87 M).
+8. Kelengkapan grouping per bulan, yaitu persentase kunjungan ter-grouping tiap bulan.
+9. Peluang koding AI: kunjungan yang kodenya berubah dan tambahan nilai klaimnya.
